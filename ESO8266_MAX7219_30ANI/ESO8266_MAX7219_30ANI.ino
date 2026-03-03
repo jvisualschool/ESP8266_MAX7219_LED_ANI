@@ -12,7 +12,7 @@
 #include "SSD1306Wire.h"
 
 // Hardware configuration
-#define HARDWARE_TYPE MD_MAX72XX::FC16_HW  // Common for 4-in-1 modules. Use ICSTATION_HW or GENERIC_HW if needed.
+#define HARDWARE_TYPE MD_MAX72XX::ICSTATION_HW  // Switched back to ICSTATION_HW as requested
 #define MAX_DEVICES 4
 #define CLK_PIN   D4
 #define DATA_PIN  D7
@@ -66,6 +66,15 @@ const char* modeNames[] = {
   "30. 마지막 축제"
 };
 
+const char* modeNamesEng[] = {
+  "Matrix Rain", "Firework", "Spiral", "Heart Pulse", "Bouncing Ball",
+  "Starfield", "Wave", "Knight Rider", "DNA Helix", "Rain",
+  "Snake", "Expanding Box", "Random Fill", "Radar Scan", "Clock Sweep",
+  "Zig Zag", "Tetris", "Loading Bar", "Heartbeat", "Rotating Bar",
+  "Noise", "Curtain", "Warp Drive", "Pacman", "Growing Tree",
+  "Sand Fall", "Diagonal Move", "Cross Move", "Ripple", "Sparkle"
+};
+
 // --- Helper Functions ---
 void updateOLED(int modeIdx) {
   uint32_t elapsed = (millis() - modeStartTime) / 1000;
@@ -74,23 +83,29 @@ void updateOLED(int modeIdx) {
 
   oled.clear();
   
-  // Title Bar
+  // Upper Bar: Mode Index
+  oled.setFont(ArialMT_Plain_10);
+  oled.setTextAlignment(TEXT_ALIGN_LEFT);
+  oled.drawString(0, 0, "Animation");
+  
+  oled.setTextAlignment(TEXT_ALIGN_RIGHT);
+  char modeBuf[20];
+  sprintf(modeBuf, "[ %02d / %02d ]", modeIdx + 1, NUM_MODES);
+  oled.drawString(128, 0, modeBuf);
+  
+  oled.drawHorizontalLine(0, 15, 128);
+  
+  // Main Center: English Title (for font support)
   oled.setFont(ArialMT_Plain_16);
   oled.setTextAlignment(TEXT_ALIGN_CENTER);
-  oled.drawString(64, 0, "LED MATRIX ANI");
-  oled.drawHorizontalLine(0, 18, 128);
+  oled.drawString(64, 20, modeNamesEng[modeIdx]);
   
-  // Animation Number & Name
-  oled.setFont(ArialMT_Plain_16);
-  oled.drawString(64, 22, modeNames[modeIdx]);
+  // Progress Section
+  oled.drawProgressBar(14, 44, 100, 7, (elapsed * 100) / total);
   
-  // Progress Bar
-  oled.drawProgressBar(14, 45, 100, 8, (elapsed * 100) / total);
-  
-  // Time Info
   oled.setFont(ArialMT_Plain_10);
-  String timeStr = String(elapsed) + "s / " + String(total) + "s";
-  oled.drawString(64, 54, timeStr);
+  String timeInfo = "Progress: " + String(elapsed) + "s / " + String(total) + "s";
+  oled.drawString(64, 53, timeInfo);
   
   oled.display();
 }
@@ -155,15 +170,15 @@ void aniSpiral() {
 }
 
 // 4. Pulsing Heart
-const uint8_t heart[] = {0x0C, 0x1E, 0x3E, 0x7C, 0x7C, 0x3E, 0x1E, 0x0C};
+const uint8_t heart[] = {0x00, 0x1C, 0x3E, 0x7E, 0x7E, 0x3E, 0x1C, 0x00}; // Corrected horizontal heart pattern
 void aniHeartPulse() {
   static bool grow = true;
   mx.clear();
   for (int m=0; m<4; m++) {
     for (int i=0; i<8; i++) {
-      uint8_t colData = heart[i];
-      if (!grow) colData &= 0x36; // Shrunken version
-      mx.setColumn(m*8 + 4, i, colData);
+        uint8_t colData = heart[i];
+        if (!grow) colData &= 0x36; // Simple masking for pulsing effect
+        mx.setColumn(m*8 + i, colData); // Draw relative to each panel's start column
     }
   }
   grow = !grow;

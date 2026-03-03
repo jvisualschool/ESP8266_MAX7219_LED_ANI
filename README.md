@@ -1,59 +1,92 @@
-# ESP8266 MAX7219 32x8 LED Matrix & OLED Animation System
+# 🌌 ESP8266 MAX7219 LED Animation System
 
-이 프로젝트는 **ESP8266 (NodeMCU v2)**를 메인 컨트롤러로 사용하여, **32x8 MAX7219 LED 매트릭스**에 30가지의 화려한 애니메이션을 구현하고, **OLED 디스플레이**를 통해 실시간 상태를 모니터링하는 시스템입니다.
+![Status](https://img.shields.io/badge/Status-Completed-success)
+![Platform](https://img.shields.io/badge/Platform-ESP8266-blue)
+![Display](https://img.shields.io/badge/Display-MAX7219%20%7C%20SSD1306-orange)
 
-## 🚀 주요 기능
-- **30가지 멋진 애니메이션**: 매트릭스 레인, 불꽃놀이, DNA 나선, 테트리스 블록 등 고퀄리티 효과 포함
-- **OLED 실시간 모니터링**: 
-  - 현재 실행 중인 애니메이션 번호 및 제목 (한국어)
-  - 10초 주기 진행 상태 표시 (ProgressBar)
-  - 경과 시간 및 전체 주기 시간 표시
-- **모듈화된 애니메이션 루프**: 각 애니메이션은 독립된 함수로 구현되어 확장 및 수정이 용이함
+ESP8266(NodeMCU v2)을 활용한 **32x8 LED 매트릭스 애니메이션 시스템**입니다. 30가지의 고퀄리티 애니메이션을 구현하며, OLED 디스플레이를 통해 실시간 상태 대시보드를 제공합니다.
 
-## 🛠 하드웨어 구성
-### 1. 주요 부품
-- **Controller**: ESP8266 NodeMCU v2
-- **LED Display**: MAX7219 8x8 Matrix x 4 (Total 32x8)
-- **Status Display**: SSD1306 0.96" OLED (I2C)
+---
 
-### 2. 고정 핀 맵 (Pin Mapping)
-| 기능 | ESP8266 Pin | 물리 핀 (NodeMCU) | MAX7219 / OLED 핀 |
-| :--- | :--- | :--- | :--- |
-| **MAX DIN** | D7 | GPIO13 | DIN |
-| **MAX CLK** | D4 | GPIO2 | CLK |
-| **MAX CS** | D8 | GPIO15 | CS |
-| **OLED SDA** | D5 | GPIO14 | SDA |
-| **OLED SCL** | D6 | GPIO12 | SCL |
-| **POWER** | 3.3V / 5V | - | VCC |
-| **GROUND** | GND | - | GND |
+## 📺 Preview & Simulation
+개발 단계에서 하드웨어 없이 로직을 확인할 수 있는 웹 시뮬레이터가 포함되어 있습니다.
+- **[Web Simulator (index.html)](./index.html)**: 브라우저에서 애니메이션과 OLED 레이아웃을 즉시 확인 가능합니다.
 
-## 💻 개발 환경 및 라이브러리
-### 1. 필수 라이브러리
-다음 라이브러리를 Arduino Library Manager 또는 CLI를 통해 설치해야 합니다.
-- `MD_MAX72XX`: LED 매트릭스 제어 핵심 라이브러리
-- `ESP8266 and ESP32 OLED driver for SSD1306 displays`: OLED 제어 라이브러리
-- `Wire` & `SPI`: 표준 통신 라이브러리
+---
 
-### 2. 빌드 및 업로드 (CLI 기준)
+## 🛠 Hardware Architecture
+
+### 1. Pin Mapping
+| Function | ESP8266 (NodeMCU) | Description |
+| :--- | :--- | :--- |
+| **MAX7219 DIN** | `D7` (GPIO13) | LED 매트릭스 데이터 입력 |
+| **MAX7219 CLK** | `D4` (GPIO2) | LED 매트릭스 클럭 |
+| **MAX7219 CS** | `D8` (GPIO15) | LED 매트릭스 칩 셀렉트 |
+| **OLED SDA** | `D5` (GPIO14) | I2C 데이터 |
+| **OLED SCL** | `D6` (GPIO12) | I2C 클럭 |
+
+### 2. Power Requirements
+- **VCC**: 5V (Vin 핀 권장). 4개의 패널이 모두 점등될 경우 약 1A 이상의 전류가 필요하므로 외부 전원 공급을 권장합니다.
+- **GND**: ESP8266과 매트릭스의 Ground를 반드시 공유해야 합니다.
+
+---
+
+## 💻 Developer Guide
+
+### 1. Software Logic Flow
+- **Main Loop**: 100ms 주기로 애니메이션 프레임을 업데이트하며, 동시에 OLED의 ProgressBar와 시간을 갱신합니다.
+- **Animation Module**: `aniMatrixRain()`, `aniHeartPulse()` 등 각 효과가 독립된 함수로 분리되어 있어 커스텀 효과 추가가 용이합니다.
+- **OLED System**: 한글 폰트 미지원 문제를 해결하기 위해 내부 로직에서는 한글 제목을 관리하되, OLED 출력 시에는 정합된 영문 제목(`modeNamesEng`)을 매칭하여 출력합니다.
+
+### 2. Dependency Libraries
+- `MD_MAX72XX` (v3.5.1+)
+- `ESP8266 and ESP32 OLED driver for SSD1306 displays` (v4.6.2+)
+
+### 3. Build & Deployment (CLI Example)
 ```bash
-# 컴파일
-arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 ESO8266_MAX7219_30ANI
+# 최신 소스코드 폴더로 이동
+cd ESO8266_MAX7219_30ANI
 
-# 업로드
-arduino-cli upload -p /dev/cu.usbserial-10 --fqbn esp8266:esp8266:nodemcuv2 ESO8266_MAX7219_30ANI
+# 컴파일 및 업로드 (포트 번호는 환경에 맞게 수정)
+arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 .
+arduino-cli upload -p /dev/cu.usbserial-10 --fqbn esp8266:esp8266:nodemcuv2 .
 ```
 
-## 📂 프로젝트 구조
-- `ESO8266_MAX7219_30ANI/`: 메인 소스코드 폴더
-  - `ESO8266_MAX7219_30ANI.ino`: 30가지 애니메이션 및 OLED 업데이트 로직
-- `.gitignore`: Git 제외 파일 설정 (.DS_Store, build 파일 등)
-- `README.md`: 프로젝트 문서 (본 파일)
+---
 
-## 🎨 애니메이션 목록
-1. 매트릭스 레인, 2. 불꽃놀이, 3. 회오리 바람, 4. 심장 박동, 5. 통통 튀는 공
-6. 별자리 흐름, 7. 물결 파동, 8. 전격 Z작전, 9. DNA 나선, 10. 소나기
-11. 스네이크, 12. 확장 상자, 13. 랜덤 채우기, 14. 레이더 스캔, 15. 시계 바늘
-... (외 총 30종)
+## 🔍 Troubleshooting: HW Detector
+중국산 MAX7219 모듈의 경우 제조사마다 하드웨어 타입(`FC16`, `GENERIC`, `ICSTATION` 등)이 달라 화면이 뒤집히거나 전체 점등되는 현상이 발생할 수 있습니다.
+- **[`HW_Detector/`](./HW_Detector/)**: 저장소에 포함된 이 유틸리티를 업로드하면 10초마다 하드웨어 타입을 자동으로 순환하며 OLED에 현재 적용된 타입 이름을 표시합니다. 정상적으로 보이는 타이밍의 이름을 소스코드의 `#define HARDWARE_TYPE`에 적용하세요.
 
-## 📝 라이선스
-이 프로젝트는 개인 개발용 미디어 아트 프로젝트로 자유롭게 수정 및 배포가 가능합니다.
+---
+
+## 🎨 Animation Master List
+시스템은 10초 주기로 아래의 30가지 모드를 순환합니다.
+
+| ID | Title (KR/EN) | Description |
+| :--- | :--- | :--- |
+| 01 | 매트릭스 레인 / Matrix Rain | 영화 매트릭스 스타일의 디지털 드랍 |
+| 04 | 두근거리는 하트 / Heart Pulse | 4개 패널에서 동시 박동하는 하트 효과 |
+| 09 | DNA 나선 / DNA Helix | 유기적인 사인파 결합 애니메이션 |
+| 17 | 테트리스 / Tetris | 랜덤 블록 낙하 시뮬레이션 |
+| 24 | 팩맨 / Pacman | 도트를 먹으며 지나가는 Pacman 캐릭터 |
+| ... | *외 총 30종 구현 완료* | 상세 코드는 .ino 파일 참조 |
+
+---
+
+## 📂 Project Structure
+```text
+.
+├── ESO8266_MAX7219_30ANI/  # 메인 소스코드 (30 ANI)
+├── HW_Detector/            # 하드웨어 타입 자동 감지 유틸리티
+├── index.html              # 웹 기반 애니메이션 시뮬레이터
+├── README.md               # 개발자 문서
+└── .gitignore              # Git 관리 예외 설정
+```
+
+---
+
+## 📝 License & Contribution
+- 이 프로젝트는 오픈소스 미디어 아트 프로젝트입니다.
+- **Git**을 통해 버전 관리가 이루어지고 있으며, 새로운 애니메이션 추가 시 Pull Request를 환영합니다.
+- 작성자: Antigravity AI
