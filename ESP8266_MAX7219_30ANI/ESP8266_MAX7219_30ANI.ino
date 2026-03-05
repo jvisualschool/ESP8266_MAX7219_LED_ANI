@@ -12,8 +12,7 @@
 #include <ESP8266WebServer.h>
 
 // ── WiFi ──────────────────────────────────────────
-const char* ssid     = "MIHO-2.4G";
-const char* password = "20140312";
+#include "secrets.h"
 
 // ── Hardware ──────────────────────────────────────
 #define HARDWARE_TYPE MD_MAX72XX::ICSTATION_HW
